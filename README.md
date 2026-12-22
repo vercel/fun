@@ -88,5 +88,9 @@ implemented are:
  * `provided` for [custom runtimes][]
  * `executable` for executables that are powered by Fluid compute
 
+For downloaded Node.js runtimes, set `ZEIT_FUN_NODE_MIRROR` to a Node.js
+distribution mirror's base URL (for example, `https://mirror.example/node`).
+When unset or empty, downloads use `https://nodejs.org/dist`.
+
 [cgroup freezer]: https://www.kernel.org/doc/Documentation/cgroup-v1/freezer-subsystem.txt
 [custom runtimes]: https://docs.aws.amazon.com/lambda/latest/dg/runtimes-custom.html

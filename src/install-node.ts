@@ -26,7 +26,10 @@ export function generateNodeTarballUrl(
 	} else {
 		ext = 'tar.gz';
 	}
-	return `https://nodejs.org/dist/${version}/node-${version}-${plat}-${arch}.${ext}`;
+	const mirror = (
+		process.env.ZEIT_FUN_NODE_MIRROR || 'https://nodejs.org/dist'
+	).replace(/\/+$/, '');
+	return `${mirror}/${version}/node-${version}-${plat}-${arch}.${ext}`;
 }
 
 export async function installNode(

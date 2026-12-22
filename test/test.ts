@@ -79,6 +79,26 @@ it('install_node_tarball_url_windows', () => {
 	);
 });
 
+it('install_node_tarball_url_mirror', () => {
+	const previous = process.env.ZEIT_FUN_NODE_MIRROR;
+	try {
+		process.env.ZEIT_FUN_NODE_MIRROR = 'https://mirror.example/node/';
+		expect(generateNodeTarballUrl('8.10.0', 'darwin', 'x64')).toBe(
+			'https://mirror.example/node/v8.10.0/node-v8.10.0-darwin-x64.tar.gz',
+		);
+		expect(generateNodeTarballUrl('v8.10.0', 'win32', 'x64')).toBe(
+			'https://mirror.example/node/v8.10.0/node-v8.10.0-win-x64.zip',
+		);
+		process.env.ZEIT_FUN_NODE_MIRROR = '';
+		expect(generateNodeTarballUrl('8.10.0', 'darwin', 'x64')).toBe(
+			'https://nodejs.org/dist/v8.10.0/node-v8.10.0-darwin-x64.tar.gz',
+		);
+	} finally {
+		if (previous === undefined) delete process.env.ZEIT_FUN_NODE_MIRROR;
+		else process.env.ZEIT_FUN_NODE_MIRROR = previous;
+	}
+});
+
 it('install_node', async () => {
 	const version = 'v10.0.0';
 	const dest = join(
