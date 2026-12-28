@@ -661,6 +661,32 @@ it(
 	),
 );
 
+it(
+	'python_handler_error',
+	testInvoke(
+		() =>
+			createFunction({
+				Code: {
+					Directory: __dirname + '/functions/python-error',
+				},
+				Handler: 'handler.handler',
+				Runtime: 'python',
+			}),
+		async (fn) => {
+			let err;
+			try {
+				await fn();
+			} catch (_err) {
+				err = _err;
+			}
+			assert(err);
+			assert.equal(err.name, 'ValueError');
+			assert.equal(err.message, 'bad input');
+			assert(err.stack.includes('handler.py'));
+		},
+	),
+);
+
 // `python2.7` runtime
 it(
 	'python27_version',

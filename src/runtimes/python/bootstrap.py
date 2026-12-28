@@ -5,6 +5,7 @@ import os
 import sys
 import json
 import importlib
+import traceback
 
 is_python_3 = sys.version_info > (3, 0)
 
@@ -134,10 +135,18 @@ def lambda_runtime_main():
         try:
             result = fn(event, context)
         except:
-            err = str(sys.exc_info()[0])
-            print(err)
+            (err_type, err, tb) = sys.exc_info()
+            print(err_type)
             lambda_runtime_invoke_error(
-                {'error': err}, context
+                {
+                    'errorMessage': str(err),
+                    'errorType': err_type.__name__,
+                    'stackTrace': [
+                        line.rstrip()
+                        for line in traceback.format_tb(tb)
+                    ],
+                },
+                context,
             )
         else:
             lambda_runtime_invoke_response(result, context)
