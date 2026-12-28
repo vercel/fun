@@ -88,7 +88,7 @@ export async function unzip(
 					}
 				}
 				const destStream = createWriteStream(destPath, {
-					mode: modeVal,
+					mode: modeVal || undefined,
 				});
 				await pipeline(entryStream, destStream);
 			}

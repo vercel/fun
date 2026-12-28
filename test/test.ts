@@ -13,6 +13,7 @@ import {
 import { generateNodeTarballUrl, installNode } from '../src/install-node';
 import { generatePythonTarballUrl, installPython } from '../src/install-python';
 import { LambdaError } from '../src/errors';
+import { unzipToTemp } from '../src/unzip';
 
 const isWin = process.platform === 'win32';
 
@@ -765,6 +766,21 @@ it(
 		},
 	),
 );
+
+// Zip files made without Unix attributes have a mode of 0
+it('unzip_without_unix_mode', async () => {
+	const zip = Buffer.from(
+		'UEsDBBQAAAAAAAAAIQCsKpPYAgAAAAIAAAAFAAAAYS50eHRoaVBLAQIUABQAAAAAAAAAIQCsKpPYAgAAAAIAAAAFAAAAAAAAAAAAAAAAAAAAAABhLnR4dFBLBQYAAAAAAQABADMAAAAlAAAAAAA=',
+		'base64',
+	);
+	const dir = await unzipToTemp(zip);
+	try {
+		const { mode } = await stat(join(dir, 'a.txt'));
+		assert.equal(mode & 0o600, 0o600);
+	} finally {
+		await remove(dir, { recursive: true, force: true });
+	}
+});
 
 // `ZipFile` string support
 it(
